@@ -37,7 +37,7 @@ public class RateLimiterInterceptor implements HandlerInterceptor {
         if (valorAtual == null) {
             // Cenário A: Primeira requisição do minuto. Criamos a chave com valor 1 e definimos o TTL.
             redisTemplate.opsForValue().set(chaveRedis, "1", Duration.ofSeconds(TEMPO_EXPIRACAO_SEGUNDOS));
-            System.out.println("======> [Guarda] IP " + ip + " iniciou novo ciclo de acesso.");
+            System.out.println("\u001B[32m[Guarda] 🟢 IP " + ip + " iniciou novo ciclo de acesso.\u001B[00m");
             return true;
         }
 
@@ -45,7 +45,7 @@ public class RateLimiterInterceptor implements HandlerInterceptor {
 
         if (requisicoesFeitas >= MAX_REQUISICOES) {
             // Cenário B: Usuário abusou do limite. Bloqueamos sem tocar na API ou no Banco de Dados.
-            System.out.println("======> [Guarda - BLOQUEADO] IP " + ip + " atingiu o limite de acessos!");
+            System.out.println("\u001B[31m[Guarda - 🔴 BLOQUEADO] IP " + ip + " atingiu o limite de acessos!\u001B[00m");
 
             response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
             response.setContentType("application/json");
@@ -55,7 +55,7 @@ public class RateLimiterInterceptor implements HandlerInterceptor {
 
         // Cenário C: Usuário está dentro do limite. Incrementamos 1 de forma atômica no Redis.
         redisTemplate.opsForValue().increment(chaveRedis);
-        System.out.println("======> [Guarda] IP " + ip + " liberado. Acessos: " + (requisicoesFeitas + 1) + "/" + MAX_REQUISICOES);
+        System.out.println("\u001B[32m[Guarda] 🟢 IP " + ip + " liberado. Acessos: " + (requisicoesFeitas + 1) + "/" + MAX_REQUISICOES + "\u001B[00m");
         return true;
     }
 }
